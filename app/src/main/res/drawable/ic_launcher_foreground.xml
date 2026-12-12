@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vela icon foreground: geometric sharp V in teal, small triangular
+     negative space inside the V (sail/shield). Safe zone: center 72dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- V stroke: arms from (32,30) and (76,30) meeting at (54,80) -->
+    <path
+        android:pathData="M32,30 L54,80 L76,30"
+        android:strokeColor="#5EEAD4"
+        android:strokeWidth="13"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="miter" />
+    <!-- Triangular negative space (sail) inside the V -->
+    <path
+        android:pathData="M54,44 L61,58 L47,58 Z"
+        android:fillColor="#0D1B26" />
+</vector>
