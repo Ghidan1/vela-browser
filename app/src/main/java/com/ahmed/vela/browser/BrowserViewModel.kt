@@ -843,7 +843,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         activeTab?.let { webViews[it.id]?.clearMatches() }
     }
 
-    fun setFindQuery(query: String) {
+    fun updateFindQuery(query: String) {
         findQuery = query
         val webView = activeTab?.let { webViews[it.id] } ?: return
         if (query.isBlank()) {

@@ -628,7 +628,7 @@ private fun FindBar(viewModel: BrowserViewModel) {
     ) {
         BasicTextField(
             value = viewModel.findQuery,
-            onValueChange = { viewModel.setFindQuery(it) },
+            onValueChange = { viewModel.updateFindQuery(it) },
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focusRequester)
