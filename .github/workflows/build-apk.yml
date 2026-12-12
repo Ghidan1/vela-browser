@@ -36,6 +36,21 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
+      - name: Re-sign with v1+v2+v3 (AGP skips v1 when minSdk>=24)
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          "$BT/zipalign" -f -p 4 "$APK" /tmp/vela-aligned.apk
+          "$BT/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" \
+            --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$APK" /tmp/vela-aligned.apk
+          ls -lh "$APK"
+
       - name: Verify APK (hard fail)
         run: |
           set -euo pipefail
