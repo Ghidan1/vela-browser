@@ -23,7 +23,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: 12266719
-          packages: platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v3
@@ -36,12 +36,26 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Verify APK
+      - name: Verify APK (hard fail)
         run: |
+          set -euo pipefail
           APK=app/build/outputs/apk/debug/app-debug.apk
+          BT="$ANDROID_HOME/build-tools/34.0.0"
           ls -lh "$APK"
-          AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt2"
-          "$AAPT" dump badging "$APK" | grep -E "^(package|application|launchable-activity)"
+          echo "== apksigner verify =="
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksigner.txt
+          grep -q "Verified using v1 scheme.*: true" /tmp/apksigner.txt
+          grep -q "Verified using v2 scheme.*: true" /tmp/apksigner.txt
+          echo "== aapt2 badging =="
+          "$BT/aapt2" dump badging "$APK" | tee /tmp/badging.txt | grep -E "^(package|sdkVersion|targetSdkVersion|application:|launchable-activity)"
+          grep -q "package: name='com.ahmed.vela' versionCode='2' versionName='1.0.1'" /tmp/badging.txt
+          grep -q "sdkVersion:'24'" /tmp/badging.txt
+          grep -q "targetSdkVersion:'34'" /tmp/badging.txt
+          grep -q "launchable-activity: name='com.ahmed.vela.MainActivity'" /tmp/badging.txt
+          echo "== zipalign check =="
+          "$BT/zipalign" -c -v 4 "$APK" | tail -5
+          echo "== v1 signature files present =="
+          unzip -l "$APK" | grep -E "META-INF/.*\.(SF|RSA)$"
           sha256sum "$APK"
 
       - name: Upload APK
@@ -51,13 +65,13 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Publish release v1.0.0
+      - name: Publish release v1.0.1
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Vela v1.0.0 — متصفح خفيف بحجب إعلانات
+          tag_name: v1.0.1
+          name: Vela v1.0.1 — إصلاح التثبيت
           body: |
-            Vela v1.0.0 — أول نسخة:
+            Vela v1.0.1 — إصلاح مشكلة التثبيت (package appears to be invalid) مع نفس مميزات v1.0.0:
 
             - حجب إعلانات ومتعقّبات حقيقي على مستوى الطلبات، مع عدّاد في شريط العنوان واستثناء لكل موقع.
             - قائمة حجب مدمجة + تحديث تلقائي أسبوعي من EasyList/EasyPrivacy (أو يدويًا من الإعدادات).
