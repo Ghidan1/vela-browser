@@ -42,8 +42,11 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           BT="$ANDROID_HOME/build-tools/34.0.0"
           "$BT/zipalign" -f -p 4 "$APK" /tmp/vela-aligned.apk
+          KS=$(find "$HOME" -name debug.keystore 2>/dev/null | head -1)
+          echo "debug keystore: $KS"
+          test -n "$KS"
           "$BT/apksigner" sign \
-            --ks "$HOME/.android/debug.keystore" \
+            --ks "$KS" \
             --ks-pass pass:android --key-pass pass:android \
             --v1-signing-enabled true \
             --v2-signing-enabled true \
