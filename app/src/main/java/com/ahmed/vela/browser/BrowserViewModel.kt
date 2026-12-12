@@ -235,7 +235,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         tab.pendingLoad = url
     }
 
-    fun goHome(tab: BrowserTab = activeTab ?: return) {
+    fun goHome(tabArg: BrowserTab? = null) {
+        val tab = tabArg ?: activeTab ?: return
         if (!tab.isHome) tab.urlBeforeHome = tab.url
         webViews[tab.id]?.stopLoading()
         tab.isLoading = false
